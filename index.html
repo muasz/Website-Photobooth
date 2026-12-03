@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HUGO — Abadikan Momenmu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=Syne:wght@800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Fixed Minimalist Navbar -->
+  <header class="navbar">
+    <div class="nav-left">
+      <a href="#" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="12" r="3.5" />
+            <path d="M12 3v3M12 18v3M3 12h3M18 12h3" />
+          </svg>
+        </span>
+        <span class="brand-name">HUGO ©2026</span>
+      </a>
+    </div>
+
+    <nav class="nav-center" aria-label="Navigasi Utama">
+      <a href="#tentang" data-i18n="nav_about">TENTANG</a>
+      <a href="#galeri" data-i18n="nav_gallery">GALERI</a>
+      <a href="#frame" data-i18n="nav_frame">FRAME</a>
+      <a href="#harga" data-i18n="nav_pricing">HARGA</a>
+      <a href="#unduh" data-i18n="nav_download">UNDUH APLIKASI</a>
+    </nav>
+
+    <div class="nav-right">
+      <button id="themeToggle" class="icon-pill" type="button" aria-label="Ganti Tema">
+        <span class="sun-icon">☀</span>
+        <span class="moon-icon">☾</span>
+      </button>
+      <button id="langToggle" class="lang-pill" type="button" aria-label="Ganti Bahasa">
+        <span id="langFlag">🇮🇩</span>
+        <span id="langCode">ID</span>
+      </button>
+      <button id="btnLoginModal" class="login-link" type="button" data-i18n="nav_login">MASUK</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section (Exact Screenshot Layout) -->
+    <section class="hero-stage">
+      <!-- Subtle Concentric Lens Rings -->
+      <div class="lens-rings" aria-hidden="true">
+        <div class="ring ring-outer"></div>
+        <div class="ring ring-inner"></div>
+      </div>
+
+      <!-- Top Tilted Photostrip Band (Seamless Marquee) -->
+      <div class="strip-band strip-band-top" aria-hidden="true">
+        <div class="strip-track track-left">
+          <div class="mini-strip tilt-neg-6 dark-strip">
+            <div class="ms-grid">
+              <div class="ms-cell doodle-1"></div>
+              <div class="ms-cell doodle-2"></div>
+              <div class="ms-cell doodle-3"></div>
+              <div class="ms-cell doodle-4"></div>
+            </div>
+            <span class="ms-label">hugo.id</span>
+          </div>
+          <div class="mini-strip tilt-pos-3 film-strip">
+            <div class="ms-grid">
+              <div class="ms-cell warm-1"></div>
+              <div class="ms-cell warm-2"></div>
+              <div class="ms-cell warm-3"></div>
+              <div class="ms-cell warm-4"></div>
+            </div>
+            <span class="ms-label">HUGO STUDIO</span>
+          </div>
+          <div class="mini-strip tilt-neg-4 dark-strip">
+            <div class="ms-grid">
+              <div class="ms-cell doodle-2"></div>
+              <div class="ms-cell doodle-1"></div>
+              <div class="ms-cell doodle-4"></div>
+              <div class="ms-cell doodle-3"></div>
+            </div>
+            <span class="ms-label">hugo.id</span>
+          </div>
+          <div class="mini-strip tilt-pos-5 film-strip">
+            <div class="ms-grid">
+              <div class="ms-cell warm-2"></div>
+              <div class="ms-cell warm-4"></div>
+              <div class="ms-cell warm-1"></div>
+              <div class="ms-cell warm-3"></div>
+            </div>
+            <span class="ms-label">HUGO STUDIO</span>
+          </div>
+          <div class="mini-strip tilt-neg-3 dark-strip">
+            <div class="ms-grid">
+              <div class="ms-cell doodle-3"></div>
+              <div class="ms-cell doodle-4"></div>
+              <div class="ms-cell doodle-1"></div>
+              <div class="ms-cell doodle-2"></div>
+            </div>
+            <span class="ms-label">hugo.id</span>
+          </div>
+          <!-- Duplicate set for seamless loop -->
+          <div class="mini-strip tilt-neg-6 dark-strip">
+            <div class="ms-grid">
+              <div class="ms-cell doodle-1"></div>
+              <div class="ms-cell doodle-2"></div>
+              <div class="ms-cell doodle-3"></div>
+              <div class="ms-cell doodle-4"></div>
+            </div>
+            <span class="ms-label">hugo.id</span>
+          </div>
+          <div class="mini-strip tilt-pos-3 film-strip">
+            <div class="ms-grid">
+              <div class="ms-cell warm-1"></div>
+              <div class="ms-cell warm-2"></div>
+              <div class="ms-cell warm-3"></div>
+              <div class="ms-cell warm-4"></div>
+            </div>
+            <span class="ms-label">HUGO STUDIO</span>
+          </div>
+          <div class="mini-strip tilt-neg-4 dark-strip">
+            <div class="ms-grid">
+              <div class="ms-cell doodle-2"></div>
+              <div class="ms-cell doodle-1"></div>
+              <div class="ms-cell doodle-4"></div>
+              <div class="ms-cell doodle-3"></div>
+            </div>
+            <span class="ms-label">hugo.id</span>
+          </div>
+          <div class="mini-strip tilt-pos-5 film-strip">
+            <div class="ms-grid">
+              <div class="ms-cell warm-2"></div>
+              <div class="ms-cell warm-4"></div>
+              <div class="ms-cell warm-1"></div>
+              <div class="ms-cell warm-3"></div>
+            </div>
+            <span class="ms-label">HUGO STUDIO</span>
+          </div>
+          <div class="mini-strip tilt-neg-3 dark-strip">
+            <div class="ms-grid">
+              <div class="ms-cell doodle-3"></div>
+              <div class="ms-cell doodle-4"></div>
+              <div class="ms-cell doodle-1"></div>
+              <div class="ms-cell doodle-2"></div>
+            </div>
+            <span class="ms-label">hugo.id</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Camera Wordmark + Circular MULAI Lens Button -->
+      <div class="hero-center">
+        <div class="camera-wordmark">
+          <!-- Camera Top Flash & Viewfinder Prism -->
+          <div class="cam-top-bumps" aria-hidden="true">
+            <span class="cam-shutter-btn"></span>
+            <span class="cam-prism"></span>
+          </div>
+
+          <div class="cam-letters cam-letters-hugo" aria-label="HUGO">
+            <div class="cam-row">
+              <span>H</span><span>U</span>
+            </div>
+            <div class="cam-row">
+              <span>G</span><span>O</span>
+            </div>
+          </div>
+
+          <!-- Circular Lens Button -->
+          <button id="btnStartBooth" class="lens-cta" type="button">
+            <span class="lens-inner">
+              <span class="lens-text" data-i18n="hero_start">MULAI</span>
+            </span>
+          </button>
+        </div>
+
+        <p class="hero-subtitle" data-i18n="hero_sub">KLIK MULAI UNTUK MENGABADIKAN MOMENMU</p>
+      </div>
+
+      <!-- Bottom Floating Quota Pill + Corner Labels -->
+      <div class="hero-bottom">
+        <div class="quota-pill">
+          <span class="quota-dot"></span>
+          <span id="quotaText">Kuota Tamu: 1/2</span>
+          <span class="quota-sep">•</span>
+          <button type="button" id="btnQuotaLogin" class="quota-login" data-i18n="quota_login">Masuk</button>
+        </div>
+
+        <div class="bottom-corners">
+          <span data-i18n="corner_left">BERBASIS WEB</span>
+          <a href="#tentang" class="scroll-hint" data-i18n="corner_center">GULIR UNTUK MENJELAJAH</a>
+          <button type="button" id="btnStartFreeCorner" class="corner-cta" data-i18n="corner_right">MULAI GRATIS</button>
+        </div>
+      </div>
+
+      <!-- Bottom Tilted Photostrip Band (Seamless Reverse Marquee) -->
+      <div class="strip-band strip-band-bottom" aria-hidden="true">
+        <div class="strip-track track-right">
+          <div class="mini-strip tilt-pos-4 dark-strip">
+            <div class="ms-grid">
+              <div class="ms-cell doodle-1"></div>
+              <div class="ms-cell doodle-3"></div>
+              <div class="ms-cell doodle-2"></div>
+              <div class="ms-cell doodle-4"></div>
+            </div>
+            <span class="ms-label">hugo.id</span>
+          </div>
+          <div class="mini-strip tilt-neg-3 white-strip">
+            <div class="ms-grid">
+              <div class="ms-cell warm-1"></div>
+              <div class="ms-cell warm-2"></div>
+              <div class="ms-cell warm-3"></div>
+              <div class="ms-cell warm-4"></div>
+            </div>
+            <span class="ms-label">HUGO.ID</span>
+          </div>
+          <div class="mini-strip tilt-pos-2 film-strip">
+            <div class="ms-grid">
+              <div class="ms-cell warm-3"></div>
+              <div class="ms-cell warm-1"></div>
+              <div class="ms-cell warm-4"></div>
+              <div class="ms-cell warm-2"></div>
+            </div>
+            <span class="ms-label">HUGO STUDIO</span>
+          </div>
+          <div class="mini-strip tilt-neg-5 dark-strip">
+            <div class="ms-grid">
+              <div class="ms-cell doodle-4"></div>
+              <div class="ms-cell doodle-2"></div>
+              <div class="ms-cell doodle-1"></div>
+              <div class="ms-cell doodle-3"></div>
+            </div>
+            <span class="ms-label">hugo.id</span>
+          </div>
+          <!-- Duplicate set for seamless loop -->
+          <div class="mini-strip tilt-pos-4 dark-strip">
+            <div class="ms-grid">
+              <div class="ms-cell doodle-1"></div>
+              <div class="ms-cell doodle-3"></div>
+              <div class="ms-cell doodle-2"></div>
+              <div class="ms-cell doodle-4"></div>
+            </div>
+            <span class="ms-label">hugo.id</span>
+          </div>
+          <div class="mini-strip tilt-neg-3 white-strip">
+            <div class="ms-grid">
+              <div class="ms-cell warm-1"></div>
+              <div class="ms-cell warm-2"></div>
+              <div class="ms-cell warm-3"></div>
+              <div class="ms-cell warm-4"></div>
+            </div>
+            <span class="ms-label">HUGO.ID</span>
+          </div>
+          <div class="mini-strip tilt-pos-2 film-strip">
+            <div class="ms-grid">
+              <div class="ms-cell warm-3"></div>
+              <div class="ms-cell warm-1"></div>
+              <div class="ms-cell warm-4"></div>
+              <div class="ms-cell warm-2"></div>
+            </div>
+            <span class="ms-label">HUGO STUDIO</span>
+          </div>
+          <div class="mini-strip tilt-neg-5 dark-strip">
+            <div class="ms-grid">
+              <div class="ms-cell doodle-4"></div>
+              <div class="ms-cell doodle-2"></div>
+              <div class="ms-cell doodle-1"></div>
+              <div class="ms-cell doodle-3"></div>
+            </div>
+            <span class="ms-label">hugo.id</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section: Tentang -->
+    <section id="tentang" class="section-block about-section">
+      <div class="container about-grid">
+        <div class="about-copy">
+          <span class="kicker" data-i18n="about_kicker">TENTANG HUGO</span>
+          <h2 data-i18n="about_title">Photobooth Modern di Browser Anda</h2>
+          <p class="about-lead" data-i18n="about_desc">
+            Tanpa instalasi rumit. Buka kamera, pilih frame estetik, ambil gaya terbaikmu, lalu unduh atau bagikan lewat QR dalam hitungan detik.
+          </p>
+
+          <div class="about-steps">
+            <div class="about-step">
+              <div class="step-icon">📷</div>
+              <div>
+                <h3 data-i18n="b1_title">Berbasis Web &amp; Instan</h3>
+                <p data-i18n="b1_desc">Jalan mulus di laptop, iPad, maupun HP dengan webcam bawaan atau kamera eksternal.</p>
+              </div>
+            </div>
+            <div class="about-step">
+              <div class="step-icon">🎞️</div>
+              <div>
+                <h3 data-i18n="b2_title">Filter &amp; Frame Estetik</h3>
+                <p data-i18n="b2_desc">Puluhan gaya frame mulai dari film strip klasik, grid estetik, hingga edisi spesial.</p>
+              </div>
+            </div>
+            <div class="about-step">
+              <div class="step-icon">⚡</div>
+              <div>
+                <h3 data-i18n="b3_title">Unduh PNG &amp; QR Share</h3>
+                <p data-i18n="b3_desc">Hasil photostrip beresolusi tinggi langsung siap disimpan ke galeri atau dibagikan.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="about-visual">
+          <div class="viewfinder-card">
+            <div class="vf-topbar">
+              <span class="vf-rec"><i class="vf-dot"></i> STUDIO READY</span>
+              <span class="vf-spec">4:3 • HIGH-RES PNG</span>
+            </div>
+            <div class="vf-stage">
+              <div class="vf-corner tl"></div>
+              <div class="vf-corner tr"></div>
+              <div class="vf-corner bl"></div>
+              <div class="vf-corner br"></div>
+              <div class="vf-workflow">
+                <div class="wf-pill"><span>01</span> Pilih Frame</div>
+                <div class="wf-arrow">↓</div>
+                <div class="wf-pill active"><span>02</span> Countdown 3-2-1</div>
+                <div class="wf-arrow">↓</div>
+                <div class="wf-pill"><span>03</span> Unduh &amp; Bagikan</div>
+              </div>
+            </div>
+            <div class="vf-footer">
+              <span>3-Cut &amp; 4-Cut Support</span>
+              <button type="button" class="btn-mini open-booth-trigger">Coba Sekarang →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section: Galeri -->
+    <section id="galeri" class="section-block section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker" data-i18n="gal_kicker">GALERI KOMUNITAS</span>
+          <h2 data-i18n="gal_title">Inspirasi Photostrip dari Pengguna</h2>
+        </div>
+        <div class="gallery-row">
+          <div class="gal-strip dark-strip">
+            <div class="gal-frames">
+              <div class="gf gf1"></div>
+              <div class="gf gf2"></div>
+              <div class="gf gf3"></div>
+              <div class="gf gf4"></div>
+            </div>
+            <div class="gal-meta"><strong>MIDNIGHT STUDIO</strong><span>4-CUT • MONO</span></div>
+          </div>
+          <div class="gal-strip film-strip">
+            <div class="gal-frames">
+              <div class="gf gw1"></div>
+              <div class="gf gw2"></div>
+              <div class="gf gw3"></div>
+              <div class="gf gw4"></div>
+            </div>
+            <div class="gal-meta"><strong>KODAK RETRO</strong><span>4-CUT • FILM</span></div>
+          </div>
+          <div class="gal-strip white-strip">
+            <div class="gal-frames">
+              <div class="gf gp1"></div>
+              <div class="gf gp2"></div>
+              <div class="gf gp3"></div>
+              <div class="gf gp4"></div>
+            </div>
+            <div class="gal-meta"><strong>CLEAN MINIMAL</strong><span>4-CUT • WHITE</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section: Frame Templates -->
+    <section id="frame" class="section-block">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker" data-i18n="frm_kicker">PILIHAN FRAME</span>
+          <h2 data-i18n="frm_title">Pilih Gaya Frame Favoritmu</h2>
+          <p data-i18n="frm_desc">Tersedia 10 frame estetik (3-cut &amp; 4-cut) dan 3 frame spesial Christmas yang bisa langsung dipakai di studio.</p>
+        </div>
+        <div id="frameGalleryGrid" class="frame-gallery-grid"></div>
+        <div class="frame-cta-center">
+          <button type="button" id="btnOpenFromFrame" class="btn-white" data-i18n="frm_btn">Coba Frame di Booth Sekarang</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section: Harga -->
+    <section id="harga" class="section-block section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker" data-i18n="prc_kicker">HARGA TRANSPARAN</span>
+          <h2 data-i18n="prc_title">Mulai Gratis, Upgrade Kapan Saja</h2>
+          <div class="currency-switch">
+            <button type="button" class="cur-btn active" data-currency="IDR">IDR</button>
+            <button type="button" class="cur-btn" data-currency="USD">USD</button>
+          </div>
+        </div>
+        <div class="pricing-grid">
+          <div class="price-card">
+            <h3>Tamu / Gratis</h3>
+            <div class="price-val" data-plan="free">Rp 0</div>
+            <ul>
+              <li>✓ Kuota 2 sesi per hari</li>
+              <li>✓ Frame standar &amp; filter dasar</li>
+              <li>✓ Unduh PNG langsung</li>
+            </ul>
+            <button type="button" class="btn-outline-light open-booth-trigger" data-i18n="prc_cta_1">Mulai Gratis</button>
+          </div>
+          <div class="price-card featured">
+            <span class="tag-pop">POPULER</span>
+            <h3>Creator Pass</h3>
+            <div class="price-val" data-plan="creator">Rp 49.000</div>
+            <ul>
+              <li>✓ Unlimited sesi foto</li>
+              <li>✓ Mode Manual (1x shoot) &amp; Retake per pose</li>
+              <li>✓ Semua frame &amp; film filter</li>
+              <li>✓ Tanpa watermark &amp; QR share</li>
+            </ul>
+            <button type="button" class="btn-white open-booth-trigger" data-i18n="prc_cta_2">Pilih Creator</button>
+          </div>
+          <div class="price-card">
+            <h3>Event Studio</h3>
+            <div class="price-val" data-plan="event">Rp 199.000</div>
+            <ul>
+              <li>✓ Custom logo &amp; overlay event</li>
+              <li>✓ Galeri online untuk tamu</li>
+              <li>✓ Dukungan multi-perangkat</li>
+            </ul>
+            <button type="button" class="btn-outline-light open-booth-trigger" data-i18n="prc_cta_3">Hubungi Kami</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section: Unduh Aplikasi -->
+    <section id="unduh" class="section-block">
+      <div class="container download-box">
+        <div>
+          <span class="kicker" data-i18n="dl_kicker">UNDUH APLIKASI</span>
+          <h2 data-i18n="dl_title">Bisa Dipakai di Web maupun Desktop</h2>
+          <p data-i18n="dl_desc">Gunakan langsung lewat browser atau pasang sebagai aplikasi desktop untuk event offline tanpa koneksi internet.</p>
+        </div>
+        <div class="dl-actions">
+          <button type="button" class="btn-white open-booth-trigger" data-i18n="dl_web">Buka Versi Web</button>
+          <a href="#harga" class="btn-outline-light" data-i18n="dl_app">Info Aplikasi Desktop</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>HUGO ©2026 — Interactive Web Photobooth</span>
+      <span class="footer-right" data-i18n="footer_note">Dibuat untuk mengabadikan setiap momen seru.</span>
+    </div>
+  </footer>
+
+  <!-- Interactive Photobooth Studio Modal (Triggered by MULAI) -->
+  <div id="boothModal" class="booth-modal hidden" role="dialog" aria-modal="true" aria-label="Funcam Studio">
+    <div class="booth-backdrop"></div>
+    <div class="booth-dialog">
+      <div class="booth-header">
+        <div class="booth-title-wrap">
+          <span class="quota-dot"></span>
+          <strong>HUGO STUDIO</strong>
+          <span id="boothStatusText" class="booth-status">Mode Studio Virtual</span>
+        </div>
+        <div class="booth-head-actions">
+          <button type="button" id="btnCamToggle" class="btn-mini">Aktifkan Kamera</button>
+          <button type="button" id="btnCloseBooth" class="btn-close" aria-label="Tutup">✕</button>
+        </div>
+      </div>
+
+      <div class="booth-body">
+        <div class="booth-cam-col">
+          <div class="cam-viewport">
+            <video id="videoPreview" autoplay playsinline muted class="hidden"></video>
+            <canvas id="virtualCanvas" width="640" height="480"></canvas>
+            <div id="countdownOverlay" class="countdown-overlay hidden">3</div>
+            <div id="flashOverlay" class="flash-overlay"></div>
+          </div>
+
+          <div class="booth-controls">
+            <label>
+              <span>Filter</span>
+              <select id="filterSelect">
+                <option value="none">Normal</option>
+                <option value="grayscale(100%) contrast(1.2)">Monokrom B&amp;W</option>
+                <option value="sepia(45%) saturate(1.25) contrast(1.05)">Retro Film</option>
+                <option value="saturate(1.5) contrast(1.1)">Pop Vivid</option>
+              </select>
+            </label>
+            <label>
+              <span>Frame</span>
+              <select id="themeSelect">
+                <optgroup label="Aesthetic Series">
+                  <option value="our_little_moments">Our Little Moments (3-Cut)</option>
+                  <option value="best_day_ever">Best Day Ever (3-Cut)</option>
+                  <option value="forever_yours">Forever Yours (3-Cut)</option>
+                  <option value="cherry_sweet">Cherry Sweet (3-Cut)</option>
+                  <option value="head_in_clouds">Head in the Clouds (3-Cut)</option>
+                  <option value="memories">Memories (3-Cut)</option>
+                  <option value="love_letters">Love Letters (4-Cut)</option>
+                  <option value="after_dark">After Dark (3-Cut)</option>
+                  <option value="starry_night">Starry Night (4-Cut)</option>
+                  <option value="butter_cherries">Butter &amp; Cherries (3-Cut)</option>
+                </optgroup>
+                <optgroup label="Christmas Edition">
+                  <option value="xmas_red">Merry Christmas Red (3-Cut)</option>
+                  <option value="xmas_silver">Merry Christmas Silver (3-Cut)</option>
+                  <option value="xmas_santa">Santa Ho Ho Ho (3-Cut)</option>
+                </optgroup>
+              </select>
+            </label>
+            <label>
+              <span>Judul Strip (Opsional)</span>
+              <input id="stripTitleInput" type="text" placeholder="Sesuai Frame" maxlength="22" />
+            </label>
+          </div>
+
+          <div class="booth-snap-row">
+            <button type="button" id="btnSnapAll" class="btn-white btn-lg-pill">📸 Auto Timer (3 Foto)</button>
+            <button type="button" id="btnManualPro" class="btn-outline-light pro-lock-btn" title="Fitur Premium">
+              Manual Shoot <span class="pro-badge">🔒 PRO</span>
+            </button>
+            <button type="button" id="btnResetStrip" class="btn-outline-light">↺ Ulangi</button>
+          </div>
+          <p id="proHintText" class="pro-hint hidden">
+            Mode Manual (sekali-sekali shoot &amp; retake per pose) tersedia di paket <strong>Creator Pass (PRO)</strong>.
+          </p>
+        </div>
+
+        <div class="booth-preview-col">
+          <div class="strip-preview-wrap">
+            <canvas id="stripCanvas" width="320" height="860"></canvas>
+          </div>
+          <div class="strip-actions">
+            <button type="button" id="btnDownloadStrip" class="btn-white" disabled>⬇ Unduh PNG</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Simple Login Modal -->
+  <div id="loginModal" class="booth-modal hidden" role="dialog" aria-modal="true" aria-label="Masuk">
+    <div class="booth-backdrop"></div>
+    <div class="login-dialog">
+      <button type="button" id="btnCloseLogin" class="btn-close" aria-label="Tutup">✕</button>
+      <h3>Masuk ke Hugo</h3>
+      <p>Masuk untuk mendapatkan kuota foto unlimited dan menyimpan galeri event Anda.</p>
+      <input type="email" placeholder="nama@email.com" class="login-input" />
+      <button type="button" id="btnDemoLogin" class="btn-white btn-full">Masuk (Demo)</button>
+    </div>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
