@@ -1078,6 +1078,11 @@ html[data-theme="light"] .navbar {
   display: block;
 }
 
+#videoPreview.mirrored,
+#virtualCanvas.mirrored {
+  transform: scaleX(-1);
+}
+
 .countdown-overlay {
   position: absolute;
   inset: 0;

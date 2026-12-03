@@ -277,6 +277,7 @@ const FRAMES = {
 let currentLang = "id";
 let guestQuota = 1;
 let useWebcam = false;
+let isMirrored = false;
 let mediaStream = null;
 let virtualAnimId = null;
 let capturedFrames = [];
@@ -293,6 +294,7 @@ const btnStartBooth = document.getElementById("btnStartBooth");
 const btnStartFreeCorner = document.getElementById("btnStartFreeCorner");
 const btnOpenFromFrame = document.getElementById("btnOpenFromFrame");
 const btnCloseBooth = document.getElementById("btnCloseBooth");
+const btnMirrorCam = document.getElementById("btnMirrorCam");
 const btnCamToggle = document.getElementById("btnCamToggle");
 const boothStatusText = document.getElementById("boothStatusText");
 
@@ -671,6 +673,13 @@ btnCloseBooth.addEventListener("click", closeBooth);
 boothModal.querySelector(".booth-backdrop").addEventListener("click", closeBooth);
 btnCamToggle.addEventListener("click", toggleWebcam);
 
+btnMirrorCam.addEventListener("click", () => {
+  isMirrored = !isMirrored;
+  videoPreview.classList.toggle("mirrored", isMirrored);
+  virtualCanvas.classList.toggle("mirrored", isMirrored);
+  btnMirrorCam.textContent = isMirrored ? "⇄ Flip: ON" : "⇄ Flip Kamera";
+});
+
 filterSelect.addEventListener("change", () => {
   if (useWebcam) videoPreview.style.filter = filterSelect.value;
 });
@@ -681,6 +690,10 @@ function captureFrame() {
   off.height = 480;
   const ctx = off.getContext("2d");
   ctx.filter = filterSelect.value;
+  if (isMirrored) {
+    ctx.translate(off.width, 0);
+    ctx.scale(-1, 1);
+  }
   if (useWebcam && videoPreview.readyState >= 2) {
     ctx.drawImage(videoPreview, 0, 0, off.width, off.height);
   } else {
