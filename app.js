@@ -1309,13 +1309,13 @@ function drawTogetherLocalFrame() {
     ctx.translate(w, 0);
     ctx.scale(-1, 1);
   }
-  if (useWebcam && videoPreview.readyState >= 2) {
-    // Center-crop 4:3 video into 2:3 half-frame
-    const vw = videoPreview.videoWidth || 640;
-    const vh = videoPreview.videoHeight || 480;
+  const srcVid = togetherLocalVideo.readyState >= 2 ? togetherLocalVideo : videoPreview;
+  if (useWebcam && srcVid.readyState >= 2) {
+    const vw = srcVid.videoWidth || 640;
+    const vh = srcVid.videoHeight || 480;
     const cropW = Math.min(vw, vh * (w / h));
     const sx = (vw - cropW) / 2;
-    ctx.drawImage(videoPreview, sx, 0, cropW, vh, 0, 0, w, h);
+    ctx.drawImage(srcVid, sx, 0, cropW, vh, 0, 0, w, h);
   } else {
     ctx.drawImage(virtualCanvas, 160, 0, 320, 480, 0, 0, w, h);
   }
@@ -1467,6 +1467,14 @@ function openTogetherView(customCode, isGuest = false) {
 
   if (useWebcam && mediaStream) {
     togetherLocalVideo.srcObject = mediaStream;
+    togetherLocalVideo.style.filter = filterSelect.value;
+    togetherLocalVideo.classList.toggle("mirrored", isMirrored);
+    togetherLocalVideo.classList.remove("hidden");
+    togetherLocalCanvas.classList.add("hidden");
+    togetherLocalVideo.play().catch(() => {});
+  } else {
+    togetherLocalVideo.classList.add("hidden");
+    togetherLocalCanvas.classList.remove("hidden");
   }
   startTogetherLocalPreviewLoop();
   connectTogetherChannel(togetherRoomId, isGuest);
@@ -1547,6 +1555,7 @@ btnTogetherSwitchCam.addEventListener("click", () => {
   isMirrored = !isMirrored;
   videoPreview.classList.toggle("mirrored", isMirrored);
   virtualCanvas.classList.toggle("mirrored", isMirrored);
+  togetherLocalVideo.classList.toggle("mirrored", isMirrored);
 });
 
 btnSnapTogether.addEventListener("click", () => runTogetherCountdown(true));

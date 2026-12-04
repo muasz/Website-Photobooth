@@ -1850,7 +1850,9 @@ html[data-theme="light"] .navbar {
 }
 
 #videoPreview.mirrored,
-#virtualCanvas.mirrored {
+#virtualCanvas.mirrored,
+#togetherLocalVideo.mirrored,
+#togetherLocalCanvas.mirrored {
   transform: scaleX(-1);
 }
 
