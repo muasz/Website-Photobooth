@@ -949,7 +949,10 @@ function drawVirtual(t) {
 async function startWebcam() {
   boothStatusText.textContent = "Menghubungkan kamera...";
   try {
-    mediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+    mediaStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 30 } },
+      audio: false
+    });
     videoPreview.srcObject = mediaStream;
     useWebcam = true;
     if (virtualAnimId) cancelAnimationFrame(virtualAnimId);
@@ -1490,7 +1493,15 @@ function connectTogetherChannel(code, isGuest) {
   // Use WebRTC PeerJS MediaStream (30fps smooth video) + DataChannel for sync
   if (typeof window.Peer !== "undefined") {
     const hostPeerId = `hugo-room-${code}`;
-    activePeer = isGuest ? new window.Peer() : new window.Peer(hostPeerId);
+    const peerOpts = {
+      config: {
+        iceServers: [
+          { urls: "stun:stun.l.google.com:19302" },
+          { urls: "stun:stun1.l.google.com:19302" }
+        ]
+      }
+    };
+    activePeer = isGuest ? new window.Peer(peerOpts) : new window.Peer(hostPeerId, peerOpts);
 
     activePeer.on("open", () => {
       if (isGuest) {
@@ -1567,8 +1578,8 @@ function openTogetherView(customCode, isGuest = false) {
   } else {
     togetherLocalVideo.classList.add("hidden");
     togetherLocalCanvas.classList.remove("hidden");
+    startTogetherLocalPreviewLoop();
   }
-  startTogetherLocalPreviewLoop();
   connectTogetherChannel(togetherRoomId, isGuest);
 }
 
