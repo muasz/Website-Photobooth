@@ -777,6 +777,8 @@ function drawStripOnCanvas(canvas, frameKey, imagesList, customTitle, layoutOver
     }
   }
 
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = "#000000";
   ctx.font = `${Math.round(20 * scale)}px sans-serif`;
   ctx.textAlign = "center";
   if (frame.decals[0]) ctx.fillText(frame.decals[0], w * 0.86, topPad * scale + 8 * scale);
