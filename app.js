@@ -1322,57 +1322,128 @@ function drawTogetherLocalFrame() {
   ctx.restore();
 }
 
-function connectTogetherChannel(code) {
+const togetherPeerId = "p_" + Math.random().toString(36).slice(2, 10);
+let togetherLastSnapId = 0;
+let togetherBusy = false;
+
+function handleRemoteState(peerConnected, remoteFrame, snapId) {
+  if (peerConnected && !togetherPeerConnected) {
+    togetherPeerConnected = true;
+    togetherWaitingText.classList.add("hidden");
+    togetherRemoteCanvas.classList.remove("hidden");
+    togetherSnapBar.classList.remove("hidden");
+    togetherSyncStatus.textContent = "Teman terhubung ✓";
+  } else if (!peerConnected && togetherPeerConnected) {
+    togetherPeerConnected = false;
+    togetherRemoteCanvas.classList.add("hidden");
+    togetherWaitingText.classList.remove("hidden");
+    togetherSnapBar.classList.add("hidden");
+    togetherSyncStatus.textContent = "Menunggu teman...";
+  }
+
+  if (remoteFrame) {
+    const img = new Image();
+    img.onload = () => {
+      togetherRemoteCanvas.getContext("2d").drawImage(img, 0, 0, togetherRemoteCanvas.width, togetherRemoteCanvas.height);
+    };
+    img.src = remoteFrame;
+  }
+
+  if (snapId && snapId > togetherLastSnapId) {
+    togetherLastSnapId = snapId;
+    runTogetherCountdown(false);
+  }
+}
+
+let activePeer = null;
+let activePeerConn = null;
+
+function connectTogetherChannel(code, isGuest) {
   if (togetherChannel) togetherChannel.close();
   if (togetherStreamTimer) clearInterval(togetherStreamTimer);
+  if (activePeerConn) {
+    try { activePeerConn.close(); } catch {}
+    activePeerConn = null;
+  }
+  if (activePeer) {
+    try { activePeer.destroy(); } catch {}
+    activePeer = null;
+  }
+
   togetherPeerConnected = false;
+  togetherLastSnapId = Date.now();
   togetherRemoteCanvas.classList.add("hidden");
   togetherWaitingText.classList.remove("hidden");
   togetherSnapBar.classList.add("hidden");
-  togetherSyncStatus.textContent = "Menunggu teman...";
+  togetherSyncStatus.textContent = isGuest ? "Menghubungkan ke teman..." : "Menunggu teman...";
 
-  if (typeof BroadcastChannel === "undefined") return;
-  togetherChannel = new BroadcastChannel(`hugo-together-${code}`);
-  togetherChannel.postMessage({ type: "join" });
+  function wirePeerConn(conn) {
+    activePeerConn = conn;
+    conn.on("open", () => {
+      handleRemoteState(true, null, 0);
+      togetherStreamTimer = setInterval(() => {
+        if (studioTogetherView.classList.contains("hidden")) return;
+        drawTogetherLocalFrame();
+        if (conn.open) {
+          conn.send({ type: "frame", data: togetherLocalCanvas.toDataURL("image/jpeg", 0.5) });
+        }
+      }, 150);
+    });
+    conn.on("data", (msg) => {
+      if (!msg) return;
+      if (msg.type === "frame") handleRemoteState(true, msg.data, 0);
+      if (msg.type === "snap") handleRemoteState(true, null, Date.now());
+    });
+    conn.on("close", () => handleRemoteState(false, null, 0));
+  }
 
-  togetherChannel.onmessage = (ev) => {
-    const msg = ev.data;
-    if (!msg) return;
-    if (msg.type === "join") {
-      togetherChannel.postMessage({ type: "hello" });
-    }
-    if (msg.type === "join" || msg.type === "hello" || msg.type === "frame") {
-      if (!togetherPeerConnected) {
-        togetherPeerConnected = true;
-        togetherWaitingText.classList.add("hidden");
-        togetherRemoteCanvas.classList.remove("hidden");
-        togetherSnapBar.classList.remove("hidden");
-        togetherSyncStatus.textContent = "Teman terhubung ✓";
+  // Use WebRTC PeerJS so Together Mode works on static GitHub Pages without Node backend
+  if (typeof window.Peer !== "undefined") {
+    const hostPeerId = `hugo-room-${code}`;
+    activePeer = isGuest ? new window.Peer() : new window.Peer(hostPeerId);
+
+    activePeer.on("open", () => {
+      if (isGuest) {
+        const conn = activePeer.connect(hostPeerId, { reliable: false });
+        wirePeerConn(conn);
       }
-    }
-    if (msg.type === "frame" && msg.data) {
-      const img = new Image();
-      img.onload = () => {
-        togetherRemoteCanvas.getContext("2d").drawImage(img, 0, 0, togetherRemoteCanvas.width, togetherRemoteCanvas.height);
-      };
-      img.src = msg.data;
-    }
-    if (msg.type === "snap") {
-      runTogetherCountdown(false);
-    }
-  };
+    });
 
-  togetherStreamTimer = setInterval(() => {
-    if (studioTogetherView.classList.contains("hidden")) return;
-    drawTogetherLocalFrame();
-    if (togetherChannel) {
-      const data = togetherLocalCanvas.toDataURL("image/jpeg", 0.55);
-      togetherChannel.postMessage({ type: "frame", data });
+    activePeer.on("connection", (conn) => {
+      wirePeerConn(conn);
+    });
+
+    activePeer.on("error", () => {
+      togetherSyncStatus.textContent = "Koneksi P2P gagal — cek kode ruang";
+    });
+    return;
+  }
+
+  // Fallback to Server Relay API (/api/room/:code) when running locally with server.js
+  togetherStreamTimer = setInterval(async () => {
+    if (studioTogetherView.classList.contains("hidden") || togetherBusy) return;
+    togetherBusy = true;
+    try {
+      drawTogetherLocalFrame();
+      const frameData = togetherLocalCanvas.toDataURL("image/jpeg", 0.5);
+      const res = await fetch(`/api/room/${code}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ peerId: togetherPeerId, frame: frameData })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        handleRemoteState(data.peerConnected, data.remoteFrame, data.snapId);
+      }
+    } catch {
+      // Fallback silent if offline
+    } finally {
+      togetherBusy = false;
     }
-  }, 150);
+  }, 180);
 }
 
-function openTogetherView(customCode) {
+function openTogetherView(customCode, isGuest = false) {
   togetherRoomId = (customCode || generateRoomCode()).toUpperCase();
   const baseUrl = window.location.origin + window.location.pathname;
   const url = `${baseUrl}?room=${togetherRoomId}`;
@@ -1387,20 +1458,44 @@ function openTogetherView(customCode) {
     togetherLocalVideo.srcObject = mediaStream;
   }
   drawTogetherLocalFrame();
-  connectTogetherChannel(togetherRoomId);
+  connectTogetherChannel(togetherRoomId, isGuest);
 }
 
 function exitTogetherView() {
   if (togetherStreamTimer) clearInterval(togetherStreamTimer);
   if (togetherChannel) togetherChannel.close();
   togetherChannel = null;
+  if (activePeerConn) {
+    try { activePeerConn.close(); } catch {}
+    activePeerConn = null;
+  }
+  if (activePeer) {
+    try { activePeer.destroy(); } catch {}
+    activePeer = null;
+  }
+  if (togetherRoomId && typeof window.Peer === "undefined") {
+    fetch(`/api/room/${togetherRoomId}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ peerId: togetherPeerId, leave: true })
+    }).catch(() => {});
+  }
   studioTogetherView.classList.add("hidden");
   studioCaptureView.classList.remove("hidden");
 }
 
 async function runTogetherCountdown(broadcast) {
-  if (broadcast && togetherChannel) {
-    togetherChannel.postMessage({ type: "snap" });
+  if (broadcast) {
+    if (activePeerConn && activePeerConn.open) {
+      activePeerConn.send({ type: "snap" });
+    } else if (togetherRoomId && typeof window.Peer === "undefined") {
+      togetherLastSnapId = Date.now() + 5000;
+      fetch(`/api/room/${togetherRoomId}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ peerId: togetherPeerId, triggerSnap: true })
+      }).catch(() => {});
+    }
   }
   togetherCountdown.classList.remove("hidden");
   for (let c = 3; c >= 1; c--) {
@@ -1468,7 +1563,7 @@ btnShareInviteLink.addEventListener("click", async () => {
 btnJoinByCode.addEventListener("click", () => {
   const code = joinCodeInput.value.trim().toUpperCase();
   if (code.length >= 4) {
-    openTogetherView(code);
+    openTogetherView(code, true);
     joinCodeInput.value = "";
   }
 });
@@ -1500,5 +1595,5 @@ const urlParams = new URLSearchParams(window.location.search);
 const initialRoom = urlParams.get("room");
 if (initialRoom) {
   openBooth();
-  openTogetherView(initialRoom);
+  openTogetherView(initialRoom, true);
 }
