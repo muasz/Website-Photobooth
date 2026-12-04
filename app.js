@@ -1357,6 +1357,17 @@ function handleRemoteState(peerConnected, remoteFrame, snapId) {
 
 let activePeer = null;
 let activePeerConn = null;
+let togetherLocalAnimId = null;
+
+function startTogetherLocalPreviewLoop() {
+  if (togetherLocalAnimId) cancelAnimationFrame(togetherLocalAnimId);
+  function tick() {
+    if (studioTogetherView.classList.contains("hidden")) return;
+    drawTogetherLocalFrame();
+    togetherLocalAnimId = requestAnimationFrame(tick);
+  }
+  togetherLocalAnimId = requestAnimationFrame(tick);
+}
 
 function connectTogetherChannel(code, isGuest) {
   if (togetherChannel) togetherChannel.close();
@@ -1457,11 +1468,13 @@ function openTogetherView(customCode, isGuest = false) {
   if (useWebcam && mediaStream) {
     togetherLocalVideo.srcObject = mediaStream;
   }
-  drawTogetherLocalFrame();
+  startTogetherLocalPreviewLoop();
   connectTogetherChannel(togetherRoomId, isGuest);
 }
 
 function exitTogetherView() {
+  if (togetherLocalAnimId) cancelAnimationFrame(togetherLocalAnimId);
+  togetherLocalAnimId = null;
   if (togetherStreamTimer) clearInterval(togetherStreamTimer);
   if (togetherChannel) togetherChannel.close();
   togetherChannel = null;
@@ -1515,10 +1528,17 @@ async function runTogetherCountdown(broadcast) {
 
   slotImages[selectedSlotIndex] = combined;
   const nextEmpty = slotImages.findIndex((item) => item === null);
-  if (nextEmpty !== -1) selectedSlotIndex = nextEmpty;
+  const filled = slotImages.filter(Boolean).length;
+  const total = slotImages.length;
 
-  exitTogetherView();
-  renderSlotGrid();
+  if (nextEmpty !== -1) {
+    selectedSlotIndex = nextEmpty;
+    togetherSyncStatus.textContent = `Foto ${filled}/${total} tersimpan ✓ — siap pose berikutnya`;
+    renderSlotGrid();
+  } else {
+    exitTogetherView();
+    renderSlotGrid();
+  }
 }
 
 btnDuoRoom.addEventListener("click", () => openTogetherView());
