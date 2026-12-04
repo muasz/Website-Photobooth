@@ -690,6 +690,27 @@ function drawRoundedSlotPath(ctx, x, y, w, h, shape) {
   }
 }
 
+function drawImageCover(ctx, src, dx, dy, dw, dh) {
+  const sw = src.videoWidth || src.naturalWidth || src.width;
+  const sh = src.videoHeight || src.naturalHeight || src.height;
+  if (!sw || !sh) return;
+  const srcRatio = sw / sh;
+  const dstRatio = dw / dh;
+  let sx = 0;
+  let sy = 0;
+  let sWidth = sw;
+  let sHeight = sh;
+
+  if (srcRatio > dstRatio) {
+    sWidth = sh * dstRatio;
+    sx = (sw - sWidth) / 2;
+  } else if (srcRatio < dstRatio) {
+    sHeight = sw / dstRatio;
+    sy = (sh - sHeight) / 2;
+  }
+  ctx.drawImage(src, sx, sy, sWidth, sHeight, dx, dy, dw, dh);
+}
+
 function drawStripOnCanvas(canvas, frameKey, imagesList, customTitle, layoutOverride, isThumbnail) {
   const frame = FRAMES[frameKey] || FRAMES.clean_white;
   const layout = layoutOverride || LAYOUTS[currentLayout];
@@ -746,7 +767,7 @@ function drawStripOnCanvas(canvas, frameKey, imagesList, customTitle, layoutOver
         const entry = imagesList[idx];
         const frameImg = Array.isArray(entry) ? entry[stripAnimFrame % entry.length] : entry;
         ctx.filter = postFilter;
-        ctx.drawImage(frameImg, x, y, cw, ch);
+        drawImageCover(ctx, frameImg, x, y, cw, ch);
         ctx.filter = "none";
       } else {
         ctx.fillStyle = frame.slotBg;
@@ -992,9 +1013,9 @@ function captureFrame() {
     ctx.scale(-1, 1);
   }
   if (useWebcam && videoPreview.readyState >= 2) {
-    ctx.drawImage(videoPreview, 0, 0, off.width, off.height);
+    drawImageCover(ctx, videoPreview, 0, 0, off.width, off.height);
   } else {
-    ctx.drawImage(virtualCanvas, 0, 0, off.width, off.height);
+    drawImageCover(ctx, virtualCanvas, 0, 0, off.width, off.height);
   }
   return off;
 }
