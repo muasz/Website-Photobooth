@@ -432,6 +432,7 @@ const btnDuoRoom = document.getElementById("btnDuoRoom");
 const studioTogetherView = document.getElementById("studioTogetherView");
 const togetherLocalVideo = document.getElementById("togetherLocalVideo");
 const togetherLocalCanvas = document.getElementById("togetherLocalCanvas");
+const togetherRemoteVideo = document.getElementById("togetherRemoteVideo");
 const togetherRemoteCanvas = document.getElementById("togetherRemoteCanvas");
 const togetherWaitingText = document.getElementById("togetherWaitingText");
 const togetherSyncStatus = document.getElementById("togetherSyncStatus");
@@ -1414,7 +1415,24 @@ function handleRemoteState(peerConnected, remoteFrame, snapId) {
 
 let activePeer = null;
 let activePeerConn = null;
+let activeMediaCall = null;
 let togetherLocalAnimId = null;
+
+function getLocalMediaStreamForCall() {
+  if (useWebcam && mediaStream) return mediaStream;
+  if (typeof virtualCanvas.captureStream === "function") {
+    return virtualCanvas.captureStream(24);
+  }
+  return null;
+}
+
+function attachRemoteStream(remoteStream) {
+  togetherRemoteVideo.srcObject = remoteStream;
+  togetherRemoteVideo.classList.remove("hidden");
+  togetherRemoteCanvas.classList.add("hidden");
+  togetherRemoteVideo.play().catch(() => {});
+  handleRemoteState(true, null, 0);
+}
 
 function startTogetherLocalPreviewLoop() {
   if (togetherLocalAnimId) cancelAnimationFrame(togetherLocalAnimId);
@@ -1429,6 +1447,10 @@ function startTogetherLocalPreviewLoop() {
 function connectTogetherChannel(code, isGuest) {
   if (togetherChannel) togetherChannel.close();
   if (togetherStreamTimer) clearInterval(togetherStreamTimer);
+  if (activeMediaCall) {
+    try { activeMediaCall.close(); } catch {}
+    activeMediaCall = null;
+  }
   if (activePeerConn) {
     try { activePeerConn.close(); } catch {}
     activePeerConn = null;
@@ -1440,6 +1462,8 @@ function connectTogetherChannel(code, isGuest) {
 
   togetherPeerConnected = false;
   togetherLastSnapId = Date.now();
+  togetherRemoteVideo.classList.add("hidden");
+  togetherRemoteVideo.srcObject = null;
   togetherRemoteCanvas.classList.add("hidden");
   togetherWaitingText.classList.remove("hidden");
   togetherInvitePanel.classList.remove("hidden");
@@ -1450,13 +1474,6 @@ function connectTogetherChannel(code, isGuest) {
     activePeerConn = conn;
     conn.on("open", () => {
       handleRemoteState(true, null, 0);
-      togetherStreamTimer = setInterval(() => {
-        if (studioTogetherView.classList.contains("hidden")) return;
-        drawTogetherLocalFrame();
-        if (conn.open) {
-          conn.send({ type: "frame", data: togetherLocalCanvas.toDataURL("image/jpeg", 0.5) });
-        }
-      }, 150);
     });
     conn.on("data", (msg) => {
       if (!msg) return;
@@ -1470,20 +1487,33 @@ function connectTogetherChannel(code, isGuest) {
     conn.on("close", () => handleRemoteState(false, null, 0));
   }
 
-  // Use WebRTC PeerJS so Together Mode works on static GitHub Pages without Node backend
+  // Use WebRTC PeerJS MediaStream (30fps smooth video) + DataChannel for sync
   if (typeof window.Peer !== "undefined") {
     const hostPeerId = `hugo-room-${code}`;
     activePeer = isGuest ? new window.Peer() : new window.Peer(hostPeerId);
 
     activePeer.on("open", () => {
       if (isGuest) {
-        const conn = activePeer.connect(hostPeerId, { reliable: false });
+        const conn = activePeer.connect(hostPeerId, { reliable: true });
         wirePeerConn(conn);
+        const localStream = getLocalMediaStreamForCall();
+        if (localStream) {
+          const call = activePeer.call(hostPeerId, localStream);
+          activeMediaCall = call;
+          call.on("stream", attachRemoteStream);
+        }
       }
     });
 
     activePeer.on("connection", (conn) => {
       wirePeerConn(conn);
+    });
+
+    activePeer.on("call", (call) => {
+      activeMediaCall = call;
+      const localStream = getLocalMediaStreamForCall();
+      call.answer(localStream || undefined);
+      call.on("stream", attachRemoteStream);
     });
 
     activePeer.on("error", () => {
@@ -1548,6 +1578,12 @@ function exitTogetherView() {
   if (togetherStreamTimer) clearInterval(togetherStreamTimer);
   if (togetherChannel) togetherChannel.close();
   togetherChannel = null;
+  if (activeMediaCall) {
+    try { activeMediaCall.close(); } catch {}
+    activeMediaCall = null;
+  }
+  togetherRemoteVideo.srcObject = null;
+  togetherRemoteVideo.classList.add("hidden");
   if (activePeerConn) {
     try { activePeerConn.close(); } catch {}
     activePeerConn = null;
@@ -1596,7 +1632,11 @@ async function runTogetherCountdown(broadcast) {
   combined.height = 480;
   const ctx = combined.getContext("2d");
   ctx.drawImage(togetherLocalCanvas, 0, 0, 320, 480);
-  ctx.drawImage(togetherRemoteCanvas, 320, 0, 320, 480);
+  if (togetherRemoteVideo.readyState >= 2) {
+    drawImageCover(ctx, togetherRemoteVideo, 320, 0, 320, 480);
+  } else {
+    ctx.drawImage(togetherRemoteCanvas, 320, 0, 320, 480);
+  }
 
   slotImages[selectedSlotIndex] = combined;
   const nextEmpty = slotImages.findIndex((item) => item === null);
