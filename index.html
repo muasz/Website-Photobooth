@@ -465,88 +465,330 @@
     </div>
   </footer>
 
-  <!-- Interactive Photobooth Studio Modal (Triggered by MULAI) -->
-  <div id="boothModal" class="booth-modal hidden" role="dialog" aria-modal="true" aria-label="Funcam Studio">
+  <!-- Interactive Photobooth Studio Modal (Reference-Inspired Layout) -->
+  <div id="boothModal" class="booth-modal hidden" role="dialog" aria-modal="true" aria-label="Hugo Studio">
     <div class="booth-backdrop"></div>
-    <div class="booth-dialog">
+    <div class="booth-dialog studio-shell">
       <div class="booth-header">
         <div class="booth-title-wrap">
           <span class="quota-dot"></span>
           <strong>HUGO STUDIO</strong>
-          <span id="boothStatusText" class="booth-status">Mode Studio Virtual</span>
+          <span id="boothStatusText" class="booth-status">Menghubungkan kamera...</span>
         </div>
         <div class="booth-head-actions">
           <button type="button" id="btnMirrorCam" class="btn-mini">⇄ Flip Kamera</button>
-          <button type="button" id="btnCamToggle" class="btn-mini">Aktifkan Kamera</button>
           <button type="button" id="btnCloseBooth" class="btn-close" aria-label="Tutup">✕</button>
         </div>
       </div>
 
-      <div class="booth-body">
-        <div class="booth-cam-col">
+      <!-- Step 1: Capture & Layout -->
+      <div id="studioCaptureView" class="studio-grid">
+        <!-- Left: Camera Viewport -->
+        <div class="studio-cam-card">
+          <div class="cam-card-top">
+            <span class="cam-card-label">Ambil Foto</span>
+            <div class="cam-card-meta">
+              <label class="inline-filter">
+                <span>Filter:</span>
+                <select id="filterSelect">
+                  <option value="none">Normal</option>
+                  <option value="grayscale(100%) contrast(1.2)">Monokrom B&amp;W</option>
+                  <option value="sepia(45%) saturate(1.25) contrast(1.05)">Sepia Vintage</option>
+                  <option value="saturate(1.5) contrast(1.1)">Pop Vivid</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
           <div class="cam-viewport">
             <video id="videoPreview" autoplay playsinline muted class="hidden"></video>
             <canvas id="virtualCanvas" width="640" height="480"></canvas>
+            <div class="cam-mode-pill" role="group" aria-label="Mode Kamera">
+              <button type="button" class="cam-mode-btn active" data-mode="photo">Foto</button>
+              <button type="button" class="cam-mode-btn" data-mode="gif">GIF</button>
+            </div>
             <div id="countdownOverlay" class="countdown-overlay hidden">3</div>
             <div id="flashOverlay" class="flash-overlay"></div>
           </div>
-
-          <div class="booth-controls">
-            <label>
-              <span>Filter</span>
-              <select id="filterSelect">
-                <option value="none">Normal</option>
-                <option value="grayscale(100%) contrast(1.2)">Monokrom B&amp;W</option>
-                <option value="sepia(45%) saturate(1.25) contrast(1.05)">Retro Film</option>
-                <option value="saturate(1.5) contrast(1.1)">Pop Vivid</option>
-              </select>
-            </label>
-            <label>
-              <span>Frame</span>
-              <select id="themeSelect">
-                <optgroup label="Aesthetic Series">
-                  <option value="our_little_moments">Our Little Moments (3-Cut)</option>
-                  <option value="best_day_ever">Best Day Ever (3-Cut)</option>
-                  <option value="forever_yours">Forever Yours (3-Cut)</option>
-                  <option value="cherry_sweet">Cherry Sweet (3-Cut)</option>
-                  <option value="head_in_clouds">Head in the Clouds (3-Cut)</option>
-                  <option value="memories">Memories (3-Cut)</option>
-                  <option value="love_letters">Love Letters (4-Cut)</option>
-                  <option value="after_dark">After Dark (3-Cut)</option>
-                  <option value="starry_night">Starry Night (4-Cut)</option>
-                  <option value="butter_cherries">Butter &amp; Cherries (3-Cut)</option>
-                </optgroup>
-                <optgroup label="Christmas Edition">
-                  <option value="xmas_red">Merry Christmas Red (3-Cut)</option>
-                  <option value="xmas_silver">Merry Christmas Silver (3-Cut)</option>
-                  <option value="xmas_santa">Santa Ho Ho Ho (3-Cut)</option>
-                </optgroup>
-              </select>
-            </label>
-            <label>
-              <span>Judul Strip (Opsional)</span>
-              <input id="stripTitleInput" type="text" placeholder="Sesuai Frame" maxlength="22" />
-            </label>
-          </div>
-
-          <div class="booth-snap-row">
-            <button type="button" id="btnSnapAll" class="btn-white btn-lg-pill">📸 Auto Timer (3 Foto)</button>
-            <button type="button" id="btnManualPro" class="btn-outline-light pro-lock-btn" title="Fitur Premium">
-              Manual Shoot <span class="pro-badge">🔒 PRO</span>
-            </button>
-            <button type="button" id="btnResetStrip" class="btn-outline-light">↺ Ulangi</button>
-          </div>
-          <p id="proHintText" class="pro-hint hidden">
-            Mode Manual (sekali-sekali shoot &amp; retake per pose) tersedia di paket <strong>Creator Pass (PRO)</strong>.
-          </p>
         </div>
 
-        <div class="booth-preview-col">
-          <div class="strip-preview-wrap">
-            <canvas id="stripCanvas" width="320" height="860"></canvas>
+        <!-- Right: Tata Letak & Slot Controller -->
+        <div class="studio-side-card">
+          <div class="side-section-label">TATA LETAK</div>
+          <div id="layoutPicker" class="layout-picker" role="group" aria-label="Pilih Tata Letak">
+            <button type="button" class="layout-btn active" data-layout="1x2" data-cols="1" data-rows="2">
+              <span class="mini-grid g-1x2"><i></i><i></i></span>
+              <span>1×2</span>
+            </button>
+            <button type="button" class="layout-btn" data-layout="1x3" data-cols="1" data-rows="3">
+              <span class="mini-grid g-1x3"><i></i><i></i><i></i></span>
+              <span>1×3</span>
+            </button>
+            <button type="button" class="layout-btn" data-layout="1x4" data-cols="1" data-rows="4">
+              <span class="mini-grid g-1x4"><i></i><i></i><i></i><i></i></span>
+              <span>1×4</span>
+            </button>
+            <button type="button" class="layout-btn" data-layout="2x2" data-cols="2" data-rows="2">
+              <span class="mini-grid g-2x2"><i></i><i></i><i></i><i></i></span>
+              <span>2×2</span>
+            </button>
+            <button type="button" class="layout-btn" data-layout="2x3" data-cols="2" data-rows="3">
+              <span class="mini-grid g-2x3"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              <span>2×3</span>
+            </button>
+            <button type="button" class="layout-btn" data-layout="3x3" data-cols="3" data-rows="3">
+              <span class="mini-grid g-3x3"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              <span>3×3</span>
+            </button>
+            <button type="button" class="layout-btn" data-layout="1x1" data-cols="1" data-rows="1">
+              <span class="mini-grid g-1x1"><i></i></span>
+              <span>1×1</span>
+            </button>
           </div>
-          <div class="strip-actions">
-            <button type="button" id="btnDownloadStrip" class="btn-white" disabled>⬇ Unduh PNG</button>
+
+          <div id="slotCounterLabel" class="slot-counter-label">FOTO 0 / 2</div>
+
+          <div id="slotGrid" class="slot-grid cols-2"></div>
+          <p class="slot-helper-text">Ketuk satu foto untuk mengambil ulang atau mengganti foto itu saja.</p>
+
+          <div id="captureActionGroup">
+            <div class="timer-segmented" role="group" aria-label="Mode Timer">
+              <button type="button" class="timer-btn active" data-delay="0">Langsung</button>
+              <button type="button" class="timer-btn" data-delay="3">⏱ 3 detik</button>
+            </div>
+
+            <button type="button" id="btnSnapSlot" class="btn-pink-full">Ambil foto 1 / 2</button>
+
+            <input type="file" id="uploadPhotoInput" accept="image/*" class="hidden" />
+            <button type="button" id="btnUploadPhoto" class="btn-upload-full">Unggah foto</button>
+
+            <div id="slotRemainingText" class="slot-remaining">Sisa 2 dari 2 slot kosong</div>
+          </div>
+
+          <div id="completeActionGroup" class="complete-action-group hidden">
+            <button type="button" id="btnGoToFrame" class="btn-pink-full">Lanjut</button>
+            <button type="button" id="btnQuickReset" class="btn-upload-full">↺ Ulangi</button>
+          </div>
+
+          <button type="button" id="btnDuoRoom" class="duo-invite-card">
+            <span class="duo-icon">👥</span>
+            <span class="duo-copy">
+              <strong>Foto bareng dari mana saja</strong>
+              <small>Undang teman lewat link dan foto strip berdampingan secara langsung.</small>
+            </span>
+            <span class="duo-arrow">›</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 1B: Together Mode (Photobooth Bareng) -->
+      <div id="studioTogetherView" class="together-grid hidden">
+        <!-- Left: Split-Screen Camera -->
+        <div class="studio-cam-card">
+          <div class="cam-card-top">
+            <span class="cam-card-label">Photobooth bareng, dari mana saja</span>
+            <span id="togetherSyncStatus" class="together-sync-badge">Menunggu teman...</span>
+          </div>
+
+          <div class="together-viewport">
+            <div class="together-half">
+              <video id="togetherLocalVideo" autoplay playsinline muted class="hidden"></video>
+              <canvas id="togetherLocalCanvas" width="320" height="480"></canvas>
+              <span class="person-badge">Kamu</span>
+            </div>
+            <div class="together-half together-remote">
+              <canvas id="togetherRemoteCanvas" width="320" height="480" class="hidden"></canvas>
+              <div id="togetherWaitingText" class="together-waiting">Menunggu temanmu...</div>
+              <span class="person-badge">Teman</span>
+            </div>
+            <div id="togetherCountdown" class="countdown-overlay hidden">3</div>
+          </div>
+
+          <div id="togetherSnapBar" class="together-snap-bar hidden">
+            <button type="button" id="btnSnapTogether" class="btn-pink-full">📸 Mulai Foto Bareng (3 Detik)</button>
+          </div>
+        </div>
+
+        <!-- Right: Undang Temanmu Panel -->
+        <div class="studio-side-card together-side">
+          <h3 class="together-title">Undang temanmu</h3>
+          <p class="together-desc">Kirim link undangan, temanmu tinggal ketuk untuk masuk ke frame bareng kamu.</p>
+
+          <button type="button" id="btnCopyInviteLink" class="btn-pink-full">📋 Salin link undangan</button>
+          <button type="button" id="btnShareInviteLink" class="btn-upload-full">🔗 Bagikan</button>
+
+          <div class="invite-url-box">
+            <input type="text" id="togetherInviteUrl" readonly />
+          </div>
+
+          <div class="how-to-box">
+            <div class="ed-label">CARA PAKAI</div>
+            <ol class="how-to-list">
+              <li><span>1</span> Kirim link undangan ke temanmu</li>
+              <li><span>2</span> Temanmu buka link dan nyalakan kamera</li>
+              <li><span>3</span> Salah satu tekan "Mulai" — hitung mundur bareng</li>
+            </ol>
+          </div>
+
+          <div class="room-code-box">
+            <span>Nggak bisa kirim link? Temanmu bisa masukkan kode ruang ini:</span>
+            <strong id="togetherRoomCode" class="room-code-text">4 M S Q N 5</strong>
+          </div>
+
+          <div class="together-join-row">
+            <input type="text" id="joinCodeInput" placeholder="Masukkan kode ruang..." maxlength="8" />
+            <button type="button" id="btnJoinByCode" class="btn-mini">Gabung</button>
+          </div>
+
+          <div class="together-bottom-btns">
+            <button type="button" id="btnTogetherSwitchCam" class="btn-upload-full">🔄 Ganti kamera</button>
+            <button type="button" id="btnTogetherExit" class="btn-upload-full">↪ Keluar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Template & Customization Editor -->
+      <div id="studioFrameView" class="frame-editor-grid hidden">
+        <!-- Left: Live Strip Preview (click to place sticker) -->
+        <div class="editor-preview-col">
+          <div class="strip-preview-wrap">
+            <canvas id="stripCanvas" width="360" height="820" title="Ketuk untuk menempel stiker"></canvas>
+          </div>
+          <p class="preview-scale-note">Ketuk pratinjau strip untuk menempel stiker. Gambar yang diunduh beresolusi penuh.</p>
+        </div>
+
+        <!-- Right: Customization Panel -->
+        <div class="editor-panel-col">
+          <div class="editor-top-row">
+            <h3>Template</h3>
+            <span id="selectedTemplateLabel" class="selected-tpl-label">Dipilih: Clean White</span>
+          </div>
+
+          <!-- Category Pills -->
+          <div id="tplCategoryBar" class="pill-wrap">
+            <button type="button" class="ed-pill active" data-cat="all">Semua</button>
+            <button type="button" class="ed-pill" data-cat="classic">Klasik</button>
+            <button type="button" class="ed-pill" data-cat="aesthetic">Aesthetic</button>
+            <button type="button" class="ed-pill" data-cat="xmas">Natal <span class="hot-tag">HOT</span></button>
+            <button type="button" class="ed-pill" data-cat="dark">Hitam Putih</button>
+            <button type="button" class="ed-pill" data-cat="pink">Pink</button>
+          </div>
+
+          <!-- Visual Template Cards -->
+          <div id="editorTemplateGrid" class="editor-template-grid"></div>
+
+          <!-- Warna Latar -->
+          <div class="ed-section">
+            <div class="ed-label">WARNA LATAR</div>
+            <div id="bgColorSwatches" class="swatch-row">
+              <button type="button" class="swatch-btn" data-color="#ffffff" style="background:#ffffff" aria-label="Putih"></button>
+              <button type="button" class="swatch-btn" data-color="#111114" style="background:#111114" aria-label="Hitam"></button>
+              <button type="button" class="swatch-btn" data-color="#ffe4ec" style="background:#ffe4ec" aria-label="Pink Muda"></button>
+              <button type="button" class="swatch-btn" data-color="#d8cdb8" style="background:#d8cdb8" aria-label="Krem Sepia"></button>
+              <button type="button" class="swatch-btn" data-color="#f472b6" style="background:#f472b6" aria-label="Pink Cerah"></button>
+              <button type="button" class="swatch-btn" data-color="#bae6fd" style="background:#bae6fd" aria-label="Biru Langit"></button>
+              <button type="button" class="swatch-btn" data-color="#fef08a" style="background:#fef08a" aria-label="Kuning"></button>
+              <button type="button" class="swatch-btn" data-color="#a7f3d0" style="background:#a7f3d0" aria-label="Mint"></button>
+              <button type="button" class="swatch-btn" data-color="#c4b5fd" style="background:#c4b5fd" aria-label="Lavender"></button>
+              <button type="button" class="swatch-btn" data-color="#fdba74" style="background:#fdba74" aria-label="Peach"></button>
+              <button type="button" class="swatch-btn" data-color="#27272a" style="background:#27272a" aria-label="Charcoal"></button>
+              <button type="button" class="swatch-btn" data-color="#7f1d1d" style="background:#7f1d1d" aria-label="Burgundy"></button>
+            </div>
+          </div>
+
+          <!-- Pola Latar -->
+          <div class="ed-section">
+            <div class="ed-label">POLA LATAR</div>
+            <div id="bgPatternPills" class="pill-wrap">
+              <button type="button" class="ed-pill" data-pattern="solid">Polos</button>
+              <button type="button" class="ed-pill" data-pattern="polka">Titik</button>
+              <button type="button" class="ed-pill" data-pattern="gingham">Kotak-kotak</button>
+              <button type="button" class="ed-pill" data-pattern="grid">Kisi</button>
+              <button type="button" class="ed-pill" data-pattern="vstripes">Garis vertikal</button>
+              <button type="button" class="ed-pill" data-pattern="diagonal">Garis diagonal</button>
+              <button type="button" class="ed-pill" data-pattern="plaid">Arsiran silang</button>
+            </div>
+          </div>
+
+          <!-- Filter Pasca-Foto -->
+          <div class="ed-section">
+            <div class="ed-label">FILTER</div>
+            <div id="stripFilterPills" class="pill-wrap">
+              <button type="button" class="ed-pill active" data-sfilter="none">Tanpa</button>
+              <button type="button" class="ed-pill" data-sfilter="sepia(55%) contrast(1.05)">Sepia</button>
+              <button type="button" class="ed-pill" data-sfilter="grayscale(100%) contrast(1.18)">Hitam putih</button>
+              <button type="button" class="ed-pill" data-sfilter="sepia(25%) saturate(1.35) brightness(1.04)">Hangat</button>
+              <button type="button" class="ed-pill" data-sfilter="hue-rotate(185deg) saturate(1.15) brightness(1.03)">Sejuk</button>
+              <button type="button" class="ed-pill" data-sfilter="contrast(0.85) brightness(1.08) saturate(0.85)">Pudar</button>
+              <button type="button" class="ed-pill" data-sfilter="brightness(1.15) saturate(1.25)">Cerah</button>
+              <button type="button" class="ed-pill" data-sfilter="grayscale(100%) contrast(1.45) brightness(0.92)">Noir</button>
+              <button type="button" class="ed-pill" data-sfilter="sepia(20%) contrast(1.12) saturate(1.3)">Warna Film</button>
+            </div>
+          </div>
+
+          <!-- Stiker -->
+          <div class="ed-section">
+            <div class="ed-label">STIKER</div>
+            <p class="ed-sub">Pilih stiker dulu, lalu ketuk pratinjau strip foto untuk menempatkannya.</p>
+            <div id="stickerPalette" class="sticker-palette">
+              <button type="button" class="stk-btn" data-stk="❤️">❤️</button>
+              <button type="button" class="stk-btn" data-stk="⭐">⭐</button>
+              <button type="button" class="stk-btn" data-stk="✨">✨</button>
+              <button type="button" class="stk-btn" data-stk="🎀">🎀</button>
+              <button type="button" class="stk-btn" data-stk="🌸">🌸</button>
+              <button type="button" class="stk-btn" data-stk="👑">👑</button>
+              <button type="button" class="stk-btn" data-stk="🦋">🦋</button>
+              <button type="button" class="stk-btn" data-stk="🍒">🍒</button>
+              <button type="button" class="stk-btn" data-stk="☁️">☁️</button>
+              <button type="button" class="stk-btn" data-stk="🐰">🐰</button>
+              <button type="button" class="stk-btn" data-stk="💿">💿</button>
+              <button type="button" class="stk-btn" data-stk="💌">💌</button>
+              <button type="button" class="stk-btn" data-stk="❄️">❄️</button>
+              <button type="button" class="stk-btn" data-stk="🎄">🎄</button>
+              <button type="button" class="stk-btn" data-stk="🎅">🎅</button>
+              <button type="button" class="stk-btn" data-stk="🦌">🦌</button>
+            </div>
+            <div class="stk-actions">
+              <button type="button" id="btnUndoSticker" class="btn-mini">Batalkan stiker</button>
+              <button type="button" id="btnClearStickers" class="btn-mini">Hapus semua</button>
+            </div>
+          </div>
+
+          <!-- Teks Bawah -->
+          <div class="ed-section">
+            <div class="ed-label">TEKS BAWAH</div>
+            <input id="stripTitleInput" class="ed-input" type="text" placeholder="HUGO.ID" maxlength="26" />
+          </div>
+
+          <!-- Keep hidden select for compatibility -->
+          <select id="themeSelect" class="hidden">
+            <option value="clean_white">Clean White</option>
+            <option value="midnight_black">Midnight Black</option>
+            <option value="sepia_vintage">Sepia Vintage</option>
+            <option value="our_little_moments">Our Little Moments</option>
+            <option value="best_day_ever">Best Day Ever</option>
+            <option value="forever_yours">Forever Yours</option>
+            <option value="cherry_sweet">Cherry Sweet</option>
+            <option value="head_in_clouds">Head in the Clouds</option>
+            <option value="memories">Memories</option>
+            <option value="love_letters">Love Letters</option>
+            <option value="after_dark">After Dark</option>
+            <option value="starry_night">Starry Night</option>
+            <option value="butter_cherries">Butter &amp; Cherries</option>
+            <option value="xmas_red">Merry Christmas Red</option>
+            <option value="xmas_silver">Merry Christmas Silver</option>
+            <option value="xmas_santa">Santa Ho Ho Ho</option>
+          </select>
+
+          <!-- Bottom Export Row -->
+          <div class="editor-export-row">
+            <button type="button" id="btnDownloadStrip" class="btn-pink-pill">⬇ Unduh PNG</button>
+            <button type="button" id="btnDownloadGif" class="btn-purple-pill hidden">🎞️ Unduh GIF</button>
+            <button type="button" id="btnShareEditor" class="btn-outline-pill">🔗 Bagikan</button>
+          </div>
+          <div class="editor-footer-links">
+            <button type="button" id="btnBackToCapture" class="text-link-pink">← Ambil ulang foto</button>
+            <button type="button" id="btnResetStrip" class="text-link-muted">Mulai lagi</button>
           </div>
         </div>
       </div>
@@ -565,6 +807,7 @@
     </div>
   </div>
 
+  <script src="gif-encoder.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>
