@@ -437,6 +437,14 @@ const togetherWaitingText = document.getElementById("togetherWaitingText");
 const togetherSyncStatus = document.getElementById("togetherSyncStatus");
 const togetherCountdown = document.getElementById("togetherCountdown");
 const togetherSnapBar = document.getElementById("togetherSnapBar");
+const togetherInvitePanel = document.getElementById("togetherInvitePanel");
+const togetherCapturePanel = document.getElementById("togetherCapturePanel");
+const togetherSlotCounter = document.getElementById("togetherSlotCounter");
+const togetherSlotGrid = document.getElementById("togetherSlotGrid");
+const togetherCaptureActions = document.getElementById("togetherCaptureActions");
+const togetherCompleteActions = document.getElementById("togetherCompleteActions");
+const btnTogetherContinue = document.getElementById("btnTogetherContinue");
+const btnTogetherReset = document.getElementById("btnTogetherReset");
 const btnSnapTogether = document.getElementById("btnSnapTogether");
 const btnCopyInviteLink = document.getElementById("btnCopyInviteLink");
 const btnShareInviteLink = document.getElementById("btnShareInviteLink");
@@ -1326,18 +1334,67 @@ const togetherPeerId = "p_" + Math.random().toString(36).slice(2, 10);
 let togetherLastSnapId = 0;
 let togetherBusy = false;
 
+function renderTogetherSlotGrid() {
+  const cfg = LAYOUTS[currentLayout];
+  const total = cfg.cols * cfg.rows;
+  const filledCount = slotImages.filter(Boolean).length;
+  const emptyCount = total - filledCount;
+
+  togetherSlotCounter.textContent = `FOTO ${filledCount} / ${total}`;
+  btnSnapTogether.textContent = `📷 Ambil foto ${selectedSlotIndex + 1} / ${total}`;
+
+  const isComplete = emptyCount === 0;
+  togetherCaptureActions.classList.toggle("hidden", isComplete);
+  togetherCompleteActions.classList.toggle("hidden", !isComplete);
+
+  document.querySelectorAll(".t-layout-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.layout === currentLayout);
+  });
+  document.querySelectorAll(".t-timer-btn").forEach((b) => {
+    b.classList.toggle("active", Number(b.dataset.delay) === timerDelaySec);
+  });
+
+  const gridColsClass = total >= 5 || cfg.cols === 3 ? "cols-3" : total === 1 ? "cols-1" : "cols-2";
+  togetherSlotGrid.className = `slot-grid ${gridColsClass}`;
+  togetherSlotGrid.innerHTML = "";
+
+  for (let i = 0; i < total; i++) {
+    const box = document.createElement("button");
+    box.type = "button";
+    box.className = "slot-box" + (!isComplete && i === selectedSlotIndex ? " selected" : "");
+    const item = slotImages[i];
+    if (item) {
+      const img = document.createElement("img");
+      img.src = item.toDataURL ? item.toDataURL() : item.src;
+      img.alt = `Foto Bareng ${i + 1}`;
+      box.appendChild(img);
+    } else {
+      box.textContent = "Kosong";
+    }
+    box.addEventListener("click", () => {
+      if (isComplete) slotImages[i] = null;
+      selectedSlotIndex = i;
+      renderTogetherSlotGrid();
+    });
+    togetherSlotGrid.appendChild(box);
+  }
+}
+
 function handleRemoteState(peerConnected, remoteFrame, snapId) {
   if (peerConnected && !togetherPeerConnected) {
     togetherPeerConnected = true;
     togetherWaitingText.classList.add("hidden");
     togetherRemoteCanvas.classList.remove("hidden");
-    togetherSnapBar.classList.remove("hidden");
+    togetherInvitePanel.classList.add("hidden");
+    togetherCapturePanel.classList.remove("hidden");
     togetherSyncStatus.textContent = "Teman terhubung ✓";
+    renderTogetherSlotGrid();
   } else if (!peerConnected && togetherPeerConnected) {
     togetherPeerConnected = false;
     togetherRemoteCanvas.classList.add("hidden");
     togetherWaitingText.classList.remove("hidden");
-    togetherSnapBar.classList.add("hidden");
+    togetherInvitePanel.classList.remove("hidden");
+    togetherCapturePanel.classList.add("hidden");
     togetherSyncStatus.textContent = "Menunggu teman...";
   }
 
@@ -1385,7 +1442,8 @@ function connectTogetherChannel(code, isGuest) {
   togetherLastSnapId = Date.now();
   togetherRemoteCanvas.classList.add("hidden");
   togetherWaitingText.classList.remove("hidden");
-  togetherSnapBar.classList.add("hidden");
+  togetherInvitePanel.classList.remove("hidden");
+  togetherCapturePanel.classList.add("hidden");
   togetherSyncStatus.textContent = isGuest ? "Menghubungkan ke teman..." : "Menunggu teman...";
 
   function wirePeerConn(conn) {
@@ -1404,6 +1462,10 @@ function connectTogetherChannel(code, isGuest) {
       if (!msg) return;
       if (msg.type === "frame") handleRemoteState(true, msg.data, 0);
       if (msg.type === "snap") handleRemoteState(true, null, Date.now());
+      if (msg.type === "layout" && msg.layout && LAYOUTS[msg.layout]) {
+        setLayout(msg.layout);
+        renderTogetherSlotGrid();
+      }
     });
     conn.on("close", () => handleRemoteState(false, null, 0));
   }
@@ -1518,12 +1580,14 @@ async function runTogetherCountdown(broadcast) {
       }).catch(() => {});
     }
   }
-  togetherCountdown.classList.remove("hidden");
-  for (let c = 3; c >= 1; c--) {
-    togetherCountdown.textContent = String(c);
-    await sleep(750);
+  if (timerDelaySec > 0) {
+    togetherCountdown.classList.remove("hidden");
+    for (let c = timerDelaySec; c >= 1; c--) {
+      togetherCountdown.textContent = String(c);
+      await sleep(750);
+    }
+    togetherCountdown.classList.add("hidden");
   }
-  togetherCountdown.classList.add("hidden");
 
   // Combine Kamu (left) + Teman (right) into a single 640x480 slot frame
   drawTogetherLocalFrame();
@@ -1536,17 +1600,10 @@ async function runTogetherCountdown(broadcast) {
 
   slotImages[selectedSlotIndex] = combined;
   const nextEmpty = slotImages.findIndex((item) => item === null);
-  const filled = slotImages.filter(Boolean).length;
-  const total = slotImages.length;
+  if (nextEmpty !== -1) selectedSlotIndex = nextEmpty;
 
-  if (nextEmpty !== -1) {
-    selectedSlotIndex = nextEmpty;
-    togetherSyncStatus.textContent = `Foto ${filled}/${total} tersimpan ✓ — siap pose berikutnya`;
-    renderSlotGrid();
-  } else {
-    exitTogetherView();
-    renderSlotGrid();
-  }
+  renderTogetherSlotGrid();
+  renderSlotGrid();
 }
 
 btnDuoRoom.addEventListener("click", () => openTogetherView());
@@ -1556,6 +1613,41 @@ btnTogetherSwitchCam.addEventListener("click", () => {
   videoPreview.classList.toggle("mirrored", isMirrored);
   virtualCanvas.classList.toggle("mirrored", isMirrored);
   togetherLocalVideo.classList.toggle("mirrored", isMirrored);
+});
+
+document.querySelectorAll(".t-layout-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    setLayout(btn.dataset.layout);
+    renderTogetherSlotGrid();
+    if (activePeerConn && activePeerConn.open) {
+      activePeerConn.send({ type: "layout", layout: btn.dataset.layout });
+    }
+  });
+});
+
+document.querySelectorAll(".t-timer-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    timerDelaySec = Number(btn.dataset.delay) || 0;
+    renderTogetherSlotGrid();
+  });
+});
+
+btnTogetherContinue.addEventListener("click", () => {
+  exitTogetherView();
+  studioCaptureView.classList.add("hidden");
+  studioFrameView.classList.remove("hidden");
+  const curFrame = FRAMES[themeSelect.value] || FRAMES.clean_white;
+  selectedTemplateLabel.textContent = `Dipilih: ${curFrame.name}`;
+  buildEditorTemplates();
+  renderStrip();
+  startStripAnimationIfNeeded();
+});
+
+btnTogetherReset.addEventListener("click", () => {
+  slotImages = slotImages.map(() => null);
+  selectedSlotIndex = 0;
+  renderTogetherSlotGrid();
+  renderSlotGrid();
 });
 
 btnSnapTogether.addEventListener("click", () => runTogetherCountdown(true));

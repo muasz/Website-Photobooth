@@ -604,44 +604,76 @@
             <div id="togetherCountdown" class="countdown-overlay hidden">3</div>
           </div>
 
-          <div id="togetherSnapBar" class="together-snap-bar hidden">
-            <button type="button" id="btnSnapTogether" class="btn-pink-full">📸 Mulai Foto Bareng (3 Detik)</button>
-          </div>
+          <div id="togetherSnapBar" class="together-snap-bar hidden"></div>
         </div>
 
-        <!-- Right: Undang Temanmu Panel -->
+        <!-- Right: Switches from Invite Panel -> Capture Layout Panel when Friend Connects -->
         <div class="studio-side-card together-side">
-          <h3 class="together-title">Undang temanmu</h3>
-          <p class="together-desc">Kirim link undangan, temanmu tinggal ketuk untuk masuk ke frame bareng kamu.</p>
+          <!-- Panel A: Undang Temanmu (shown while waiting) -->
+          <div id="togetherInvitePanel">
+            <h3 class="together-title">Undang temanmu</h3>
+            <p class="together-desc">Kirim link undangan, temanmu tinggal ketuk untuk masuk ke frame bareng kamu.</p>
 
-          <button type="button" id="btnCopyInviteLink" class="btn-pink-full">Salin link undangan</button>
-          <button type="button" id="btnShareInviteLink" class="btn-upload-full">🔗 Bagikan</button>
+            <button type="button" id="btnCopyInviteLink" class="btn-pink-full">📋 Salin link undangan</button>
+            <button type="button" id="btnShareInviteLink" class="btn-upload-full">🔗 Bagikan</button>
 
-          <div class="invite-url-box">
-            <input type="text" id="togetherInviteUrl" readonly />
+            <div class="invite-url-box">
+              <input type="text" id="togetherInviteUrl" readonly />
+            </div>
+
+            <div class="how-to-box">
+              <div class="ed-label">CARA PAKAI</div>
+              <ol class="how-to-list">
+                <li><span>1</span> Kirim link undangan ke temanmu</li>
+                <li><span>2</span> Temanmu buka link dan nyalakan kamera</li>
+                <li><span>3</span> Salah satu tekan "Mulai" — hitung mundur bareng</li>
+              </ol>
+            </div>
+
+            <div class="room-code-box">
+              <span>Nggak bisa kirim link? Temanmu bisa masukkan kode ruang ini:</span>
+              <strong id="togetherRoomCode" class="room-code-text">4 M S Q N 5</strong>
+            </div>
+
+            <div class="together-join-row">
+              <input type="text" id="joinCodeInput" placeholder="Masukkan kode ruang..." maxlength="8" />
+              <button type="button" id="btnJoinByCode" class="btn-mini">Gabung</button>
+            </div>
           </div>
 
-          <div class="how-to-box">
-            <div class="ed-label">CARA PAKAI</div>
-            <ol class="how-to-list">
-              <li><span>1</span> Kirim link undangan ke temanmu</li>
-              <li><span>2</span> Temanmu buka link dan nyalakan kamera</li>
-              <li><span>3</span> Salah satu tekan "Mulai" — hitung mundur bareng</li>
-            </ol>
-          </div>
+          <!-- Panel B: Tata Letak & Slot Foto Bareng (shown once friend connects) -->
+          <div id="togetherCapturePanel" class="hidden">
+            <div class="side-section-label">TATA LETAK</div>
+            <div id="togetherLayoutPicker" class="layout-picker" role="group" aria-label="Pilih Tata Letak Bareng">
+              <button type="button" class="layout-btn t-layout-btn active" data-layout="1x2"><span class="mini-grid g-1x2"><i></i><i></i></span><span>1×2</span></button>
+              <button type="button" class="layout-btn t-layout-btn" data-layout="1x3"><span class="mini-grid g-1x3"><i></i><i></i><i></i></span><span>1×3</span></button>
+              <button type="button" class="layout-btn t-layout-btn" data-layout="1x4"><span class="mini-grid g-1x4"><i></i><i></i><i></i><i></i></span><span>1×4</span></button>
+              <button type="button" class="layout-btn t-layout-btn" data-layout="2x2"><span class="mini-grid g-2x2"><i></i><i></i><i></i><i></i></span><span>2×2</span></button>
+              <button type="button" class="layout-btn t-layout-btn" data-layout="2x3"><span class="mini-grid g-2x3"><i></i><i></i><i></i><i></i><i></i><i></i></span><span>2×3</span></button>
+              <button type="button" class="layout-btn t-layout-btn" data-layout="3x3"><span class="mini-grid g-3x3"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span>3×3</span></button>
+              <button type="button" class="layout-btn t-layout-btn" data-layout="1x1"><span class="mini-grid g-1x1"><i></i></span><span>1×1</span></button>
+            </div>
 
-          <div class="room-code-box">
-            <span>Nggak bisa kirim link? Temanmu bisa masukkan kode ruang ini:</span>
-            <strong id="togetherRoomCode" class="room-code-text">4 M S Q N 5</strong>
-          </div>
+            <div id="togetherSlotCounter" class="slot-counter-label">FOTO 0 / 2</div>
+            <div id="togetherSlotGrid" class="slot-grid cols-2"></div>
+            <p class="slot-helper-text">Ketuk satu foto untuk mengambil ulang pose bareng itu saja.</p>
 
-          <div class="together-join-row">
-            <input type="text" id="joinCodeInput" placeholder="Masukkan kode ruang..." maxlength="8" />
-            <button type="button" id="btnJoinByCode" class="btn-mini">Gabung</button>
+            <div id="togetherCaptureActions">
+              <div class="timer-segmented" role="group" aria-label="Mode Timer Bareng">
+                <button type="button" class="timer-btn t-timer-btn active" data-delay="0">⚡ Langsung</button>
+                <button type="button" class="timer-btn t-timer-btn" data-delay="3">⏱ 3 detik</button>
+              </div>
+              <button type="button" id="btnSnapTogether" class="btn-pink-full">📷 Ambil foto 1 / 2</button>
+            </div>
+
+            <div id="togetherCompleteActions" class="complete-action-group hidden">
+              <button type="button" id="btnTogetherContinue" class="btn-pink-full">Lanjut</button>
+              <button type="button" id="btnTogetherReset" class="btn-upload-full">↺ Ulangi</button>
+            </div>
           </div>
 
           <div class="together-bottom-btns">
-            <button type="button" id="btnTogetherSwitchCam" class="btn-upload-full">Ganti kamera</button>
+            <button type="button" id="btnTogetherSwitchCam" class="btn-upload-full">🔄 Ganti kamera</button>
             <button type="button" id="btnTogetherExit" class="btn-upload-full">↪ Keluar</button>
           </div>
         </div>
